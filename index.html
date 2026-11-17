@@ -223,7 +223,7 @@ mark.todo{background:#FFD612;color:#123C3B;padding:0 5px;border-radius:4px;font-
 const CFG={
  URL:"https://script.google.com/macros/s/AKfycbwRrA35OWx-ypwPsm5dCY9eiW-XLoR0P0JBOH6kQ0JwFyaKyBC-GwsYqU1w7iVBiYXEMg/exec",   /* URL de déploiement Apps Script (se termine par /exec). Vide = mode démonstration : rien n’est enregistré. */
  STRICT:true,    /* true en production : sans URL, l’envoi est refusé au lieu d’être simulé. */
- AGE_MIN:15,AGE_MAX:70   /* garde-fous de saisie, à ajuster selon les règles du programme */
+ AGE_MIN:18,AGE_MAX:99   /* garde-fous de saisie, à ajuster selon les règles du programme */
 };
 /* Informations légales : renseignez les champs vides (ils s’affichent « [à compléter] » tant qu’ils sont vides). */
 const ORG={
@@ -387,8 +387,19 @@ const pend=()=>{try{return JSON.parse(localStorage.getItem(PK)||"[]")}catch(e){r
 const setPend=a=>{try{localStorage.setItem(PK,JSON.stringify(a))}catch(e){}};
 async function post(d){const r=await fetch(CFG.URL,{method:"POST",body:new URLSearchParams(d)});const j=await r.json();if(!j.ok){const e=new Error(j.error||"Erreur");e.code=j.error;e.champ=j.champ;throw e}return j.ref}
 const definitif=e=>!!e&&(e.code==="invalid"||e.code==="closed");   /* inutile de renvoyer : le serveur refusera encore */
-async function flush(){if(!CFG.URL||!navigator.onLine)return;for(const d of pend()){try{SENT[d.id]=await post(d);setPend(pend().filter(x=>x.id!==d.id))}catch(e){if(definitif(e))setPend(pend().filter(x=>x.id!==d.id))}}}
+let flushing=false;
+async function flush(){
+ if(flushing||!CFG.URL||!navigator.onLine)return;flushing=true;
+ try{for(const d of pend()){
+  if(S.sending&&d.id===S.sid)continue;   /* envoi déjà en cours depuis la fenêtre : on ne le double pas */
+  try{SENT[d.id]=await post(d);setPend(pend().filter(x=>x.id!==d.id));
+   if(S.modal&&S.sid===d.id&&S.view!=="done"){S.ref=SENT[d.id];S.err="";S.view="done";renderModal();confetti();snd("ok")}
+  }catch(e){if(definitif(e))setPend(pend().filter(x=>x.id!==d.id))}}}
+ finally{flushing=false}
+}
 addEventListener("online",flush);flush();
+/* nouvelle tentative automatique, espacée et décalée au hasard pour ne pas charger le serveur lors d’un pic */
+(function planFlush(){setTimeout(async()=>{if(pend().length)await flush();planFlush()},60000+Math.random()*60000)})();
 
 /* validation */
 function ageOf(d){const n=new Date();let a=n.getFullYear()-d.getFullYear();const m=n.getMonth()-d.getMonth();if(m<0||(m===0&&n.getDate()<d.getDate()))a--;return a}
@@ -407,7 +418,7 @@ function check(q,v){
   const d=new Date(v+"T12:00:00");
   if(!v||isNaN(d)||d>new Date())e="Choisissez une date de naissance valide.";
   else{const a=ageOf(d);
-   if(a<CFG.AGE_MIN)e="Cette date semble trop récente : vérifiez votre date de naissance.";
+   if(a<CFG.AGE_MIN)e="Cette préinscription est réservée aux personnes de "+CFG.AGE_MIN+" ans ou plus.";
    else if(a>CFG.AGE_MAX)e="Cette date semble trop ancienne : vérifiez votre date de naissance."}}
  if(q.type==="long"&&v.length<15)e="Rédigez au moins une ou deux phrases.";
  return{e,val};
@@ -415,7 +426,7 @@ function check(q,v){
 const showV=q=>q.id==="dob"?new Date(S.ans.dob+"T12:00:00").toLocaleDateString("fr-FR"):S.ans[q.id];
 const applicable=()=>S.qs.map((q,i)=>i).filter(i=>!S.qs[i].if||S.qs[i].if(S.ans));
 function payload(){
- const d={id:S.sid,soumis_le:new Date().toISOString(),formation:F[S.f].n,video_visionnee:S.watched[S.f]?"Oui":"Non",certification:"Oui"};
+ const d={id:S.sid,soumis_le:new Date().toISOString(),formation:F[S.f].n,video_visionnee:S.watched[S.f]?"Oui":"Non",certification:"Oui",hp:($("#hp")||{}).value||"",duree:S.t0?Math.round((Date.now()-S.t0)/1000):60};
  S.qs.forEach(q=>{const v=S.ans[q.id];if(v!==undefined&&KEYMAP[q.id])d[KEYMAP[q.id]]=v==="—"?"":v});d.consentement="Oui";return d;
 }
 
@@ -429,7 +440,7 @@ function setInert(){
 function restore(el){if(el&&document.contains(el))try{el.focus({preventScroll:true})}catch(e){}}
 function startForm(k){
  stopP();
- if(S.f!==k||!S.qs.length||S.view==="done"){S.f=k;S.qs=questions();S.i=0;S.ans={};S.out="";S.certOK=false;S.ref="";S.view="q";S.editing=false;S.sid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"id"+Date.now()+Math.random().toString(16).slice(2)}
+ if(S.f!==k||!S.qs.length||S.view==="done"){S.f=k;S.qs=questions();S.i=0;S.ans={};S.out="";S.certOK=false;S.ref="";S.view="q";S.editing=false;S.t0=Date.now();S.sid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"id"+Date.now()+Math.random().toString(16).slice(2)}
  S.err="";openModal();
 }
 function openModal(){
@@ -479,7 +490,7 @@ function renderModal(){
   const rows=S.qs.filter(q=>q.id!=="ok"&&S.ans[q.id]!==undefined);
   body=`<p class="mk">Dernière vérification</p><h2 class="mq" id="mq" tabindex="-1">Vérifiez vos informations</h2><p class="muted" style="margin:0 0 14px">Si une information est incorrecte, appuyez sur « Modifier ». Rien n’est envoyé avant votre confirmation.</p>
   <dl class="rv"><dt>Formation</dt><dd><span>${f.n}</span></dd>${rows.map(q=>`<dt>${q.label}</dt><dd><span>${q.id==="photo"?'<img src="'+S.ans.photo+'" alt="Votre photo d’identité" style="width:72px;height:96px;object-fit:cover;border-radius:10px;display:block">':esc(showV(q))}</span><button type="button" class="lk" onclick="editQ('${q.id}')">Modifier</button></dd>`).join("")}</dl>
-  <label class="cert"><input type="checkbox" id="certb" ${S.certOK?"checked":""} onchange="S.certOK=this.checked;$('#send').disabled=!this.checked"> Je certifie que ces informations sont exactes.</label>${err}`;
+  <label class="cert"><input type="checkbox" id="certb" ${S.certOK?"checked":""} onchange="S.certOK=this.checked;$('#send').disabled=!this.checked"> Je certifie que ces informations sont exactes.</label><div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><input id="hp" name="hp_champ" type="text" tabindex="-1" autocomplete="off"></div>${err}`;
   foot=`<button type="button" class="btn ghost" onclick="backToQ()">Retour</button><button type="button" class="btn pri" id="send" ${S.certOK?"":"disabled"} onclick="submit()">Confirmer ma préinscription</button>`;
  }else if(S.view==="done"){
   const first=esc((S.ans.pre||"").split(" ")[0]);
@@ -562,7 +573,9 @@ async function submit(){
    else{const q=S.qs.find(x=>KEYMAP[x.id]===e.champ);S.err="Votre dossier n’a pas pu être validé"+(q?" : vérifiez la rubrique « "+q.label+" » avec le bouton « Modifier »":"")+"."}
    renderModal();return}
   const a=pend().filter(x=>x.id!==d.id);a.push(d);setPend(a);
-  S.err="Envoi impossible pour le moment (connexion ?). Vos réponses sont conservées sur cet appareil : appuyez de nouveau sur « Confirmer » lorsque la connexion sera rétablie.";renderModal();
+  S.err=e.code==="busy"?"Le service reçoit beaucoup de demandes en ce moment. Vos réponses sont conservées sur cet appareil et seront renvoyées automatiquement dans quelques minutes : gardez cette page ouverte, ou appuyez de nouveau sur « Confirmer » plus tard."
+   :e.code==="server"?"Le service a rencontré un problème temporaire. Vos réponses sont conservées sur cet appareil et seront renvoyées automatiquement : gardez cette page ouverte, ou réessayez dans quelques minutes."
+   :"Envoi impossible pour le moment (connexion ?). Vos réponses sont conservées sur cet appareil : elles seront renvoyées automatiquement dès que la connexion sera rétablie, ou appuyez de nouveau sur « Confirmer ».";renderModal();
  }
 }
 
