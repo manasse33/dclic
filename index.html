@@ -186,6 +186,15 @@ mark.todo{background:#FFD612;color:#123C3B;padding:0 5px;border-radius:4px;font-
 /* effets : uniquement avec une souris, jamais en mouvement réduit */
 @media (hover:hover) and (pointer:fine){.phone{transform:perspective(900px) rotateY(calc(var(--px,0)*14deg)) rotateX(calc(var(--py,0)*-10deg))}}
 
+/* photo d’identité */
+.phz{display:grid;gap:14px;justify-items:center}
+.phb{position:relative;width:min(240px,62vw);aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:var(--bg);border:2px dashed var(--line);display:grid;place-items:center;color:var(--muted);text-align:center;font-size:14px;padding:12px}
+.phb::after{content:"";position:absolute;left:18%;right:18%;top:12%;bottom:26%;border:2px dashed #ffffff66;border-radius:50%;pointer-events:none}
+.phb.has{border-style:solid;border-color:var(--c);padding:0}
+.phb.has::after{display:none}
+.phb img{width:100%;height:100%;object-fit:cover;display:block}
+.phl{margin:0;padding-left:20px;color:var(--muted);font-size:14px;max-width:36ch}
+
 /* particules et confettis */
 .pt{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:70;animation:pt .7s ease-out forwards}
 @keyframes pt{from{transform:translate(-50%,-50%);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2);opacity:0}}
@@ -221,7 +230,7 @@ const ORG={
  editeur:"Programme D-CLIC (Organisation internationale de la Francophonie, OIF), en partenariat avec la Direction Générale de la Formation Qualifiante et de l’Emploi (DGFQE), République du Congo",
  adresse:"",directeur:"",concepteur:"",hebergeur:"",contact:"",telephone:"",
  conservation:"",   /* ex. « douze mois à compter de la clôture de la cohorte » */
- maj:"11 novembre 2026"
+ maj:"17 novembre 2026"
 };
 /* Vidéos : fichiers placés dans le même dossier que index.html. */
 const VID={marketing:"dclic-marketing-DGFQE-sans-voix-off.mp4",web:"dclic-web-DGFQE-sans-voix-off.mp4",mobile:"dclic-mobile-DGFQE-sans-voix-off.mp4"};
@@ -349,7 +358,7 @@ function questions(){
  const mk=S.f==="marketing",n=F[S.f].n,others=KEYS.filter(x=>x!==S.f);
  const NO="Cette réponse n’empêche pas l’envoi de votre préinscription. Elle sera transmise à l’équipe D-CLIC avec votre dossier.";
  return[
- {sec:0,id:"ok",label:"Consentement",t:"Souhaitez-vous poursuivre votre préinscription ?",note:`Les informations que vous allez fournir servent uniquement à traiter votre candidature à D-CLIC. Un dossier contenant des informations inexactes sera rejeté. En poursuivant, vous acceptez les <button type="button" class="lk" onclick="openLegal('cgu')">Conditions d’utilisation</button> et la <button type="button" class="lk" onclick="openLegal('pc')">Politique de confidentialité</button>, qui précisent l’usage de vos données personnelles.`,o:["Oui, je continue","Non"]},
+ {sec:0,id:"ok",label:"Consentement",t:"Souhaitez-vous poursuivre votre préinscription ?",note:`Les informations que vous allez fournir, y compris votre photo d’identité, servent uniquement à traiter votre candidature à D-CLIC. Un dossier contenant des informations inexactes sera rejeté. En poursuivant, vous acceptez les <button type="button" class="lk" onclick="openLegal('cgu')">Conditions d’utilisation</button> et la <button type="button" class="lk" onclick="openLegal('pc')">Politique de confidentialité</button>, qui précisent l’usage de vos données personnelles.`,o:["Oui, je continue","Non"]},
  {sec:1,id:"sit",label:"Situation",t:"Quelle est votre situation actuelle ?",o:["Sans emploi","En reconversion professionnelle","Étudiant(e)"]},
  {sec:1,id:"ville",label:"Ville",t:"Dans quelle ville résidez-vous ?",o:["Brazzaville","Pointe-Noire"]},
  {sec:1,id:"mat",label:"Matériel",t:"De quel matériel disposez-vous pour suivre la formation ?",o:["Un smartphone","Un ordinateur","Un smartphone et un ordinateur","Aucun pour le moment"],notes:{"Aucun pour le moment":NO}},
@@ -357,18 +366,20 @@ function questions(){
  {sec:2,id:"nom",label:"Nom",t:"Quel est votre nom de famille ?",type:"text",ph:"Nom de famille"},
  {sec:2,id:"pre",label:"Prénoms",t:"Quels sont vos prénoms ?",type:"text",ph:"Prénoms"},
  {sec:2,id:"sexe",label:"Sexe",t:"Êtes-vous un homme ou une femme ?",o:["Homme","Femme"]},
+ {sec:2,id:"enfant",label:"Enfant(s)",t:"Avez-vous un enfant ?",note:"Vous pouvez choisir de ne pas répondre.",o:["Oui","Non","Je préfère ne pas répondre"],if:a=>a.sexe==="Femme"},
  {sec:2,id:"dob",label:"Date de naissance",t:"Quelle est votre date de naissance ?",type:"date"},
  {sec:2,id:"tel",label:"Téléphone",t:"Quel est votre numéro de téléphone principal ?",type:"tel",ph:"06 123 45 67"},
  {sec:2,id:"tel2",label:"Autre numéro",t:"Disposez-vous d’un autre numéro ? Cette information est facultative.",type:"tel",land:true,ph:"05 123 45 67",skip:"Je n’en ai pas"},
  {sec:2,id:"mail",label:"Email",t:"Quelle est votre adresse email ?",type:"email",ph:"nom@exemple.com"},
  {sec:2,id:"proche",label:"Personne à contacter",t:"Indiquez le nom d’un proche que nous pourrons appeler si nous ne parvenons pas à vous joindre.",note:"Cette personne doit en être informée : en communiquant ses coordonnées, vous déclarez l’avoir prévenue.",type:"text",ph:"Nom et prénoms du proche"},
  {sec:2,id:"proche_tel",label:"Téléphone du proche",t:"Quel est son numéro de téléphone ?",type:"tel",land:true,ph:"06 123 45 67"},
+ {sec:2,id:"photo",label:"Photo d’identité",t:"Ajoutez votre photo d’identité.",note:"Elle sera jointe à votre dossier et recadrée automatiquement en format portrait.",type:"photo"},
  {sec:3,id:"etu",label:"Études",t:"Quel est votre niveau d’études ?",o:["Aucun diplôme","BEPC","Baccalauréat","Bac+2 ou plus"]},
  {sec:3,id:"exp",label:"Expérience",t:mk?"Gérez-vous déjà une page ou un compte professionnel sur les réseaux sociaux ?":"Avez-vous déjà écrit du code, même un très court programme ?",o:mk?["Oui, régulièrement","Un peu","Jamais"]:["Oui, plusieurs fois","Une ou deux fois","Jamais"]},
  {sec:3,id:"choix2",label:"Deuxième choix",t:"Si la formation "+n+" est complète, laquelle choisiriez-vous en second choix ?",o:[...others.map(x=>F[x].n),"Aucune autre"]},
  {sec:3,id:"why",label:"Motivation",t:"Pourquoi souhaitez-vous suivre la formation "+n+" ? Rédigez quelques phrases, avec vos propres mots.",type:"long",ph:"Votre motivation"}];
 }
-const KEYMAP={ok:"consentement",sit:"situation",ville:"ville",mat:"materiel",net:"internet",nom:"nom",pre:"prenoms",sexe:"sexe",dob:"date_naissance",tel:"telephone",tel2:"autre_numero",mail:"email",proche:"proche_nom",proche_tel:"proche_telephone",etu:"etudes",exp:"experience",choix2:"deuxieme_choix",why:"motivation"};
+const KEYMAP={ok:"consentement",sit:"situation",ville:"ville",mat:"materiel",net:"internet",nom:"nom",pre:"prenoms",sexe:"sexe",enfant:"enfant",dob:"date_naissance",tel:"telephone",tel2:"autre_numero",mail:"email",proche:"proche_nom",proche_tel:"proche_telephone",photo:"photo",etu:"etudes",exp:"experience",choix2:"deuxieme_choix",why:"motivation"};
 
 /* envoi et file d’attente hors ligne */
 const PK="dclic_pending",SENT={};
@@ -460,13 +471,14 @@ function renderModal(){
   const info=q.notes&&has&&q.notes[cur0]?`<p class="qi" role="status">${q.notes[cur0]}</p>`:"";
   let inp;
   if(q.o)inp=`<div class="mos">${q.o.map((o,ix)=>`<button type="button" class="mo${S.ans[q.id]===o?" sel":""}" onclick="pickOpt(${ix})"><i></i><span>${o}</span></button>`).join("")}</div>`;
+  else if(q.type==="photo")inp=photoUI();
   else inp=q.type==="long"?`<textarea id="in" rows="5" maxlength="1500" placeholder="${q.ph||""}">${esc(cur)}</textarea>`:`<input id="in" type="${q.type}" value="${esc(cur)}" maxlength="${q.type==="email"?254:80}" ${q.ph?`placeholder="${q.ph}"`:""} ${q.type==="date"?`min="1900-01-01" max="${new Date().toISOString().slice(0,10)}"`:""} ${q.type==="tel"?'inputmode="tel"':""} autocomplete="off">`;
   body=`<div class="pb"><div style="width:${Math.round((pos+1)/ap.length*100)}%"></div></div><p class="mk">Question ${pos+1} sur ${ap.length} · ${SEC[q.sec]}</p><h2 class="mq${q.t.length>90?" sm":""}" id="mq" tabindex="-1">${q.t}</h2>${q.note?`<p class="qn">${q.note}</p>`:""}${inp}${info}${err}`;
   foot=`<button type="button" class="btn ghost" onclick="prevQ()">${S.editing||pos<=0?"Annuler":"Retour"}</button>${q.skip?`<button type="button" class="btn ghost" onclick="answer('—')">${q.skip}</button>`:""}${q.o?(has?`<button type="button" class="btn pri" onclick="answer(S.ans[S.qs[S.i].id])">Continuer</button>`:""):`<button type="button" class="btn pri" onclick="sendText()">Continuer</button>`}`;
  }else if(S.view==="review"){
   const rows=S.qs.filter(q=>q.id!=="ok"&&S.ans[q.id]!==undefined);
   body=`<p class="mk">Dernière vérification</p><h2 class="mq" id="mq" tabindex="-1">Vérifiez vos informations</h2><p class="muted" style="margin:0 0 14px">Si une information est incorrecte, appuyez sur « Modifier ». Rien n’est envoyé avant votre confirmation.</p>
-  <dl class="rv"><dt>Formation</dt><dd><span>${f.n}</span></dd>${rows.map(q=>`<dt>${q.label}</dt><dd><span>${esc(showV(q))}</span><button type="button" class="lk" onclick="editQ('${q.id}')">Modifier</button></dd>`).join("")}</dl>
+  <dl class="rv"><dt>Formation</dt><dd><span>${f.n}</span></dd>${rows.map(q=>`<dt>${q.label}</dt><dd><span>${q.id==="photo"?'<img src="'+S.ans.photo+'" alt="Votre photo d’identité" style="width:72px;height:96px;object-fit:cover;border-radius:10px;display:block">':esc(showV(q))}</span><button type="button" class="lk" onclick="editQ('${q.id}')">Modifier</button></dd>`).join("")}</dl>
   <label class="cert"><input type="checkbox" id="certb" ${S.certOK?"checked":""} onchange="S.certOK=this.checked;$('#send').disabled=!this.checked"> Je certifie que ces informations sont exactes.</label>${err}`;
   foot=`<button type="button" class="btn ghost" onclick="backToQ()">Retour</button><button type="button" class="btn pri" id="send" ${S.certOK?"":"disabled"} onclick="submit()">Confirmer ma préinscription</button>`;
  }else if(S.view==="done"){
@@ -483,13 +495,46 @@ function renderModal(){
  if(el){el.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendText()}});el.focus({preventScroll:true})}
  else if(!still){const h=$("#mq");if(h)h.focus({preventScroll:true})}
 }
+/* ---------- Photo d’identité : recadrage 3:4 et compression sur l’appareil ---------- */
+function photoUI(){
+ const has=!!S.ans.photo;
+ return `<div class="phz"><div class="phb${has?" has":""}" aria-live="polite">${S.phBusy?"Traitement de la photo…":has?`<img src="${S.ans.photo}" alt="Aperçu de votre photo d’identité">`:"Aucune photo pour le moment"}</div>
+ <input id="ph" type="file" accept="image/*" hidden onchange="onPhoto(this)">
+ <button type="button" class="btn ghost" onclick="$('#ph').click()" ${S.phBusy?"disabled":""}>${has?"Changer de photo":"Prendre ou choisir une photo"}</button>
+ <ul class="phl"><li>Photo récente, de face, visage bien visible et centré</li><li>Fond clair et uni, bonne lumière</li><li>Ni lunettes de soleil, ni casquette, ni filtre</li><li>Vous seul(e) sur la photo</li></ul></div>`;
+}
+async function onPhoto(inp){
+ const f=inp.files&&inp.files[0];inp.value="";if(!f)return;
+ if(!/^image\//.test(f.type)){S.err="Choisissez un fichier image (JPEG ou PNG).";renderModal();return}
+ S.err="";S.phBusy=true;renderModal();
+ try{S.ans.photo=await prepPhoto(f)}catch(e){S.err=e.message||"Cette photo n’a pas pu être lue. Essayez-en une autre."}
+ S.phBusy=false;renderModal();
+}
+async function prepPhoto(file){
+ const W=480,H=640,R=W/H;let bmp=null;
+ if(window.createImageBitmap){try{bmp=await createImageBitmap(file,{imageOrientation:"from-image"})}catch(e){bmp=null}}
+ if(!bmp){bmp=await new Promise((ok,ko)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error("Cette photo n’a pas pu être lue. Essayez-en une autre (format JPEG ou PNG)."))};im.src=u})}
+ const sw=bmp.width||bmp.naturalWidth,sh=bmp.height||bmp.naturalHeight;
+ if(Math.min(sw,sh)<300)throw new Error("Cette photo est trop petite. Choisissez une photo plus grande (au moins 300 pixels de côté).");
+ let cw=sw,ch=sh;if(sw/sh>R)cw=Math.round(sh*R);else ch=Math.round(sw/R);
+ const sx=Math.round((sw-cw)/2),sy=Math.round((sh-ch)*.3);   /* un peu au-dessus du centre : le visage est dans la partie haute */
+ const c=document.createElement("canvas");c.width=W;c.height=H;
+ const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,W,H);g.drawImage(bmp,sx,sy,cw,ch,0,0,W,H);
+ if(bmp.close)bmp.close();
+ let q=.85,url;
+ do{url=c.toDataURL("image/jpeg",q);q-=.1}while(url.length>300000&&q>.4);
+ const octets=Math.round((url.length-23)*.75);
+ if(octets<8192)throw new Error("Cette image semble vide ou de trop faible qualité. Prenez une vraie photo de votre visage.");
+ if(url.length>400000)throw new Error("Cette photo est trop lourde. Essayez-en une autre.");
+ return url;
+}
 function pickOpt(ix){
  if(S.lock)return;const q=S.qs[S.i],v=q.o[ix];
  document.querySelectorAll(".mo").forEach((b,j)=>b.classList.toggle("sel",j===ix));
  if(q.notes&&q.notes[v]){S.ans[q.id]=v;S.err="";renderModal();return}   /* message d’information : on attend « Continuer » */
  S.lock=1;setTimeout(()=>{S.lock=0;answer(v)},280);
 }
-function sendText(){const q=S.qs[S.i],r=check(q,$("#in").value.trim());if(r.e){S.err=r.e;renderModal();return}S.err="";answer(r.val)}
+function sendText(){const q=S.qs[S.i];if(S.phBusy)return;if(q.type==="photo"){if(!S.ans.photo){S.err="Ajoutez votre photo pour continuer.";renderModal();return}S.err="";answer(S.ans.photo);return}const r=check(q,$("#in").value.trim());if(r.e){S.err=r.e;renderModal();return}S.err="";answer(r.val)}
 function answer(v){
  const q=S.qs[S.i];pulse();S.ans[q.id]=v;S.err="";
  if(q.id==="ok"&&v==="Non"){S.out="consent";S.view="out";renderModal();return}
@@ -556,6 +601,8 @@ LG.pc={t:"Politique de confidentialité",h:()=>`
 <h3>2. Données collectées</h3>
 <p><b>Situation :</b> situation actuelle (sans emploi, reconversion ou étudiant), ville, matériel disponible, fréquence de connexion à internet.</p>
 <p><b>Identité et coordonnées :</b> nom, prénoms, sexe, date de naissance, numéro de téléphone principal, adresse email et, si vous le souhaitez, un autre numéro.</p>
+<p><b>Photo d’identité :</b> une photo de votre visage, recadrée en format portrait et jointe à votre dossier.</p>
+<p><b>Situation familiale (candidates uniquement) :</b> indication d’avoir ou non un enfant (réponse facultative), utilisée uniquement pour <mark class="todo">[finalité à préciser]</mark>.</p>
 <p><b>Projet :</b> formation choisie, deuxième choix, niveau d’études, expérience, motivation, visionnage de la vidéo de présentation.</p>
 <p><b>Personne à contacter :</b> nom et numéro de téléphone d’un proche.</p>
 <p>Le serveur enregistre aussi la date et l’heure de réception de votre dossier. Aucune adresse IP n’est conservée avec votre dossier.</p>
@@ -564,7 +611,7 @@ LG.pc={t:"Politique de confidentialité",h:()=>`
 <h3>4. Qui y a accès</h3>
 <p>L’équipe en charge de D-CLIC au Congo et les organisations partenaires du programme, dans la limite de leur mission. Vos données ne sont ni vendues, ni cédées à des fins commerciales, ni utilisées pour de la publicité.</p>
 <h3>5. Stockage et sécurité</h3>
-<p>Vos réponses sont enregistrées dans un tableur en ligne à accès restreint, hébergé par Google, dont les serveurs peuvent se situer hors du Congo. Les mesures suivantes s’appliquent : accès limité aux personnes habilitées, contrôle systématique des informations reçues, limitation des envois abusifs, sauvegardes régulières et transmission chiffrée entre votre appareil et le serveur.</p>
+<p>Vos réponses sont enregistrées dans un tableur en ligne à accès restreint et votre photo dans un dossier privé, tous deux hébergés par Google, dont les serveurs peuvent se situer hors du Congo. Les mesures suivantes s’appliquent : accès limité aux personnes habilitées, contrôle systématique des informations reçues, limitation des envois abusifs, sauvegardes régulières et transmission chiffrée entre votre appareil et le serveur.</p>
 <h3>6. Durée de conservation</h3><p>${todo(ORG.conservation)}.</p>
 <h3>7. Vos droits</h3>
 <p>Conformément à la législation applicable en République du Congo en matière de protection des données à caractère personnel, vous pouvez demander l’accès à vos données, leur rectification, leur suppression, vous opposer à leur traitement et retirer votre consentement à tout moment. Pour cela, écrivez à ${ORG.contact?esc(ORG.contact):todo("")} en indiquant votre numéro de dossier ; une pièce justifiant votre identité pourra vous être demandée. Vous pouvez aussi saisir l’autorité congolaise compétente en matière de protection des données.</p>
