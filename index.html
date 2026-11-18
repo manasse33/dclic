@@ -371,7 +371,8 @@ function questions(){
  {sec:2,id:"tel",label:"Téléphone",t:"Quel est votre numéro de téléphone principal ?",type:"tel",ph:"06 123 45 67"},
  {sec:2,id:"tel2",label:"Autre numéro",t:"Disposez-vous d’un autre numéro ? Cette information est facultative.",type:"tel",land:true,ph:"05 123 45 67",skip:"Je n’en ai pas"},
  {sec:2,id:"mail",label:"Email",t:"Quelle est votre adresse email ?",type:"email",ph:"nom@exemple.com"},
- {sec:2,id:"proche",label:"Personne à contacter",t:"Indiquez le nom d’un proche que nous pourrons appeler si nous ne parvenons pas à vous joindre.",note:"Cette personne doit en être informée : en communiquant ses coordonnées, vous déclarez l’avoir prévenue.",type:"text",ph:"Nom et prénoms du proche"},
+ {sec:2,id:"adr",label:"Adresse",t:"Quelle est votre adresse ?",note:"Quartier, arrondissement et ville, avec la rue ou un point de repère si possible.",type:"text",max:150,ph:"Ex. 12 rue Mouyondzi, Poto-Poto, Brazzaville"},
+  {sec:2,id:"proche",label:"Personne à contacter",t:"Indiquez le nom d’un proche que nous pourrons appeler si nous ne parvenons pas à vous joindre.",note:"Cette personne doit en être informée : en communiquant ses coordonnées, vous déclarez l’avoir prévenue.",type:"text",ph:"Nom et prénoms du proche"},
  {sec:2,id:"proche_tel",label:"Téléphone du proche",t:"Quel est son numéro de téléphone ?",type:"tel",land:true,ph:"06 123 45 67"},
  {sec:2,id:"photo",label:"Photo d’identité",t:"Ajoutez votre photo d’identité.",note:"Elle sera jointe à votre dossier et recadrée automatiquement en format portrait.",type:"photo"},
  {sec:3,id:"etu",label:"Études",t:"Quel est votre niveau d’études ?",o:["Aucun diplôme","BEPC","Baccalauréat","Bac+2 ou plus"]},
@@ -379,7 +380,7 @@ function questions(){
  {sec:3,id:"choix2",label:"Deuxième choix",t:"Si la formation "+n+" est complète, laquelle choisiriez-vous en second choix ?",o:[...others.map(x=>F[x].n),"Aucune autre"]},
  {sec:3,id:"why",label:"Motivation",t:"Pourquoi souhaitez-vous suivre la formation "+n+" ? Rédigez quelques phrases, avec vos propres mots.",type:"long",ph:"Votre motivation"}];
 }
-const KEYMAP={ok:"consentement",sit:"situation",ville:"ville",mat:"materiel",net:"internet",nom:"nom",pre:"prenoms",sexe:"sexe",enfant:"enfant",dob:"date_naissance",tel:"telephone",tel2:"autre_numero",mail:"email",proche:"proche_nom",proche_tel:"proche_telephone",photo:"photo",etu:"etudes",exp:"experience",choix2:"deuxieme_choix",why:"motivation"};
+const KEYMAP={ok:"consentement",sit:"situation",ville:"ville",mat:"materiel",net:"internet",nom:"nom",pre:"prenoms",sexe:"sexe",enfant:"enfant",dob:"date_naissance",tel:"telephone",tel2:"autre_numero",mail:"email",adr:"adresse",proche:"proche_nom",proche_tel:"proche_telephone",photo:"photo",etu:"etudes",exp:"experience",choix2:"deuxieme_choix",why:"motivation"};
 
 /* envoi et file d’attente hors ligne */
 const PK="dclic_pending",SENT={};
@@ -405,7 +406,7 @@ addEventListener("online",flush);flush();
 function ageOf(d){const n=new Date();let a=n.getFullYear()-d.getFullYear();const m=n.getMonth()-d.getMonth();if(m<0||(m===0&&n.getDate()<d.getDate()))a--;return a}
 function check(q,v){
  let e="",val=v;
- if(q.type==="text"){val=v=v.replace(/\s+/g," ");if(!/\p{L}{2}/u.test(v))e="Saisissez au moins deux lettres."}
+ if(q.type==="text"){val=v=v.replace(/\s+/g," ");if(!/\p{L}{2}/u.test(v))e="Saisissez au moins deux lettres.";else if(q.id==="adr"&&v.length<5)e="Indiquez une adresse plus précise (quartier et ville)."}
  if(q.type==="tel"){
   const d=v.replace(/[\s.\-()]/g,"").replace(/^(\+|00)?242/,"");
   const okM=/^0[1456]\d{7}$/.test(d),okF=/^22\d{7}$/.test(d);
@@ -483,7 +484,7 @@ function renderModal(){
   let inp;
   if(q.o)inp=`<div class="mos">${q.o.map((o,ix)=>`<button type="button" class="mo${S.ans[q.id]===o?" sel":""}" onclick="pickOpt(${ix})"><i></i><span>${o}</span></button>`).join("")}</div>`;
   else if(q.type==="photo")inp=photoUI();
-  else inp=q.type==="long"?`<textarea id="in" rows="5" maxlength="1500" placeholder="${q.ph||""}">${esc(cur)}</textarea>`:`<input id="in" type="${q.type}" value="${esc(cur)}" maxlength="${q.type==="email"?254:80}" ${q.ph?`placeholder="${q.ph}"`:""} ${q.type==="date"?`min="1900-01-01" max="${new Date().toISOString().slice(0,10)}"`:""} ${q.type==="tel"?'inputmode="tel"':""} autocomplete="off">`;
+  else inp=q.type==="long"?`<textarea id="in" rows="5" maxlength="1500" placeholder="${q.ph||""}">${esc(cur)}</textarea>`:`<input id="in" type="${q.type}" value="${esc(cur)}" maxlength="${q.type==="email"?254:(q.max||80)}" ${q.ph?`placeholder="${q.ph}"`:""} ${q.type==="date"?`min="1900-01-01" max="${new Date().toISOString().slice(0,10)}"`:""} ${q.type==="tel"?'inputmode="tel"':""} autocomplete="off">`;
   body=`<div class="pb"><div style="width:${Math.round((pos+1)/ap.length*100)}%"></div></div><p class="mk">Question ${pos+1} sur ${ap.length} · ${SEC[q.sec]}</p><h2 class="mq${q.t.length>90?" sm":""}" id="mq" tabindex="-1">${q.t}</h2>${q.note?`<p class="qn">${q.note}</p>`:""}${inp}${info}${err}`;
   foot=`<button type="button" class="btn ghost" onclick="prevQ()">${S.editing||pos<=0?"Annuler":"Retour"}</button>${q.skip?`<button type="button" class="btn ghost" onclick="answer('—')">${q.skip}</button>`:""}${q.o?(has?`<button type="button" class="btn pri" onclick="answer(S.ans[S.qs[S.i].id])">Continuer</button>`:""):`<button type="button" class="btn pri" onclick="sendText()">Continuer</button>`}`;
  }else if(S.view==="review"){
@@ -613,7 +614,7 @@ LG.pc={t:"Politique de confidentialité",h:()=>`
 <h3>1. Responsable du traitement</h3><p>${todo(ORG.editeur)}</p><p>Contact : ${ORG.contact?esc(ORG.contact):todo("")}</p>
 <h3>2. Données collectées</h3>
 <p><b>Situation :</b> situation actuelle (sans emploi, reconversion ou étudiant), ville, matériel disponible, fréquence de connexion à internet.</p>
-<p><b>Identité et coordonnées :</b> nom, prénoms, sexe, date de naissance, numéro de téléphone principal, adresse email et, si vous le souhaitez, un autre numéro.</p>
+<p><b>Identité et coordonnées :</b> nom, prénoms, sexe, date de naissance, numéro de téléphone principal, adresse email, adresse physique (quartier et ville) et, si vous le souhaitez, un autre numéro.</p>
 <p><b>Photo d’identité :</b> une photo de votre visage, recadrée en format portrait et jointe à votre dossier.</p>
 <p><b>Situation familiale (candidates uniquement) :</b> indication d’avoir ou non un enfant (réponse facultative), utilisée uniquement pour <mark class="todo">[finalité à préciser]</mark>.</p>
 <p><b>Projet :</b> formation choisie, deuxième choix, niveau d’études, expérience, motivation, visionnage de la vidéo de présentation.</p>
