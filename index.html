@@ -233,8 +233,8 @@ const ORG={
  maj:"17 novembre 2026"
 };
 /* Vidéos : fichiers placés dans le même dossier que index.html. */
-const VID={marketing:"dclic-marketing-DGFQE-sans-voix-off.mp4",web:"dclic-web-DGFQE-sans-voix-off.mp4",mobile:"dclic-mobile-DGFQE-sans-voix-off.mp4"};
-const VOIX={marketing:true,web:false,mobile:false};   /* vidéos avec voix off : le message « Activez le son » ne s’affiche que pour celles-ci */
+const VID={marketing:"MarketingV.mp4",web:"webV.mp4",mobile:"mobileV.mp4"};
+const VOIX={marketing:true,web:true,mobile:true};   /* vidéos avec voix off : le message « Activez le son » ne s’affiche que pour celles-ci */
 
 /* ---------- Environnement : on allège pour les appareils modestes ---------- */
 const RM=matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -316,7 +316,7 @@ function render(){
 /* ---------- Écrans ---------- */
 function vWelcome(){
  app.innerHTML=`<section class="hero two"><div class="hl"><h1>Entrez dans le monde du numérique.</h1>
- <p>D-CLIC est le programme de formation au numérique de l’Organisation internationale de la Francophonie (OIF). Pour sa troisième cohorte au Congo, il s’associe à la Direction Générale de la Formation Qualifiante et de l’Emploi (DGFQE). Cette cohorte s’adresse aux personnes sans emploi, en reconversion professionnelle ou étudiantes, résidant à Brazzaville ou à Pointe-Noire.</p>
+ <p>D-CLIC est le programme de formation au numérique de l’Organisation internationale de la Francophonie (OIF). Pour sa troisième cohorte au Congo, il s’associe à la Direction Générale de la Formation Qualifiante et de l’Emploi (DGFQE). Cette cohorte s’adresse aux personnes sans emploi, en reconversion professionnelle..., résidant à Brazzaville ou à Pointe-Noire.</p>
  <p>Trois formations sont ouvertes à la préinscription. Découvrez-les, puis choisissez celle qui vous correspond.</p>
  <div class="row"><button class="btn" onclick="go('pick')">Découvrir les formations</button></div></div>
  <aside class="how" aria-label="Déroulement de la préinscription"><p class="lab">Comment cela se passe</p>
@@ -495,7 +495,7 @@ function renderModal(){
   foot=`<button type="button" class="btn ghost" onclick="backToQ()">Retour</button><button type="button" class="btn pri" id="send" ${S.certOK?"":"disabled"} onclick="submit()">Confirmer ma préinscription</button>`;
  }else if(S.view==="done"){
   const first=esc((S.ans.pre||"").split(" ")[0]);
-  body=`<div class="ok" aria-hidden="true">✓</div><h2 class="mq" id="mq" tabindex="-1">Préinscription enregistrée</h2><p>Merci ${first}. Conservez votre numéro de dossier : <strong>${esc(S.ref)}</strong>.</p><p class="muted">L’équipe D-CLIC vous contactera par téléphone ou par email.</p>${CFG.URL?"":'<p class="qi">Mode démonstration : aucune donnée n’a été enregistrée.</p>'}`;
+  body=`<div class="ok" aria-hidden="true">✓</div><h2 class="mq" id="mq" tabindex="-1">Préinscription enregistrée</h2><p>Merci ${first}.</p><p class="muted">L’équipe D-CLIC vous contactera par téléphone ou par email.</p>${CFG.URL?"":'<p class="qi">Mode démonstration : aucune donnée n’a été enregistrée.</p>'}`;
   foot=`<button type="button" class="btn pri" onclick="finish()">Terminer</button>`;
  }else{
   body=`<h2 class="mq" id="mq" tabindex="-1">Nous comprenons</h2><p>Sans votre accord, nous ne pouvons pas enregistrer votre préinscription. Vous pouvez revenir quand vous le souhaitez.</p>`;
