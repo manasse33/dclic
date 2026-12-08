@@ -228,9 +228,9 @@ const CFG={
 /* Informations légales : renseignez les champs vides (ils s’affichent « [à compléter] » tant qu’ils sont vides). */
 const ORG={
  editeur:"Programme D-CLIC (Organisation internationale de la Francophonie, OIF), en partenariat avec la Direction Générale de la Formation Qualifiante et de l’Emploi (DGFQE), République du Congo",
- adresse:"",directeur:"",concepteur:"",hebergeur:"",contact:"",telephone:"",
- conservation:"",   /* ex. « douze mois à compter de la clôture de la cohorte » */
- maj:"17 novembre 2026"
+ adresse:"Hôpital de talangai (fleuve congo enceinte du fonea)",directeur:"'Auxence Leonard OKOMBI",concepteur:"HubdevS",hebergeur:"",contact:"dgfqe2010@gmail.com",telephone:"06 696 08 84",
+ conservation:"Les dossiers sont conservés cinq ans à compter de la clôture de la cohorte, afin de justifier le déroulement de la sélection et de répondre aux besoins de suivi, d'audit et de preuve du programme.",   /* ex. « douze mois à compter de la clôture de la cohorte » */
+ maj:"12 Décembre 2026"
 };
 /* Vidéos : fichiers placés dans le même dossier que index.html. */
 const VID={marketing:"MarketingV.mp4",web:"webV.mp4",mobile:"mobileV.mp4"};
@@ -297,8 +297,9 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".bt
 function stopP(){const v=$("#vid");if(v)v.pause()}
 function go(s,k){
  if(S.busy)return;snd("whoosh");stopP();if(k&&s==="discover")S.tab=k;
+ const same=S.screen===s;
  const col=s==="discover"?F[S.tab].c:(s==="welcome"?"#123C3B":(S.f?F[S.f].c:"#123C3B"));
- const done=()=>{S.screen=s;render();window.scrollTo(0,0)};
+  const done=()=>{S.screen=s;render();window.scrollTo(0,0);try{history[same?"replaceState":"pushState"]({s:s,t:S.tab},"")}catch(e){}};
  if(RM){done();return}
  S.busy=1;const wp=$("#wipe");wp.style.setProperty("--wc",col);
  const a=wp.animate([{clipPath:"circle(0% at 50% 62%)"},{clipPath:"circle(150% at 50% 62%)"}],{duration:560,easing:"ease-in",fill:"forwards"});
@@ -585,7 +586,7 @@ const todo=x=>x?esc(x):'<mark class="todo">[à compléter]</mark>';
 function contactHTML(){
  const mail=ORG.contact?`<a class="lk" href="mailto:${esc(ORG.contact)}">${esc(ORG.contact)}</a>`:todo("");
  const tel=ORG.telephone?`<a class="lk" href="tel:${esc(ORG.telephone.replace(/[^\d+]/g,""))}">${esc(ORG.telephone)}</a>`:todo("");
- return `<p><b>Courriel</b> ${mail}</p><p><b>Téléphone</b> ${tel}</p><p><b>Adresse</b> ${todo(ORG.adresse)}</p><p class="muted" style="margin-top:8px">Pour toute question sur votre préinscription ou sur vos données personnelles, écrivez-nous en précisant votre numéro de dossier.</p>`;
+ return `<p><b>Mail</b> ${mail}</p><p><b>Téléphone</b> ${tel}</p><p><b>Adresse</b> ${todo(ORG.adresse)}</p><p class="muted" style="margin-top:8px">Pour toute question sur votre préinscription ou sur vos données personnelles, écrivez-nous en précisant votre numéro de dossier.</p>`;
 }
 $("#ctb").innerHTML=contactHTML();
 const LG={
@@ -593,8 +594,7 @@ ml:{t:"Mentions légales",h:()=>`
 <h3>Éditeur du site</h3><p>${todo(ORG.editeur)}</p><p>Adresse : ${todo(ORG.adresse)}</p>
 <h3>Directeur de la publication</h3><p>${todo(ORG.directeur)}</p>
 <h3>Conception et réalisation</h3><p>${todo(ORG.concepteur)}</p>
-<h3>Hébergement</h3><p>${todo(ORG.hebergeur)}</p>
-<h3>Contact</h3><p>Courriel : ${todo(ORG.contact)}<br>Téléphone : ${todo(ORG.telephone)}</p>
+<h3>Contact</h3><p>Mail : ${todo(ORG.contact)}<br>Téléphone : ${todo(ORG.telephone)}</p>
 <h3>Propriété intellectuelle</h3><p>Les textes, logos, vidéos et éléments graphiques de ce site appartiennent à leurs titulaires respectifs (D-CLIC, OIF, DGFQE et leurs partenaires). Toute reproduction ou réutilisation sans autorisation écrite préalable est interdite.</p>
 <h3>Données personnelles</h3><p>Le traitement des données collectées par le formulaire est décrit dans la <button type="button" class="lk" onclick="lgTab('pc')">Politique de confidentialité</button>.</p>
 <p class="muted">Dernière mise à jour : ${esc(ORG.maj)}.</p>`},
@@ -616,7 +616,7 @@ LG.pc={t:"Politique de confidentialité",h:()=>`
 <p><b>Situation :</b> situation actuelle (sans emploi, reconversion ou étudiant), ville, matériel disponible, fréquence de connexion à internet.</p>
 <p><b>Identité et coordonnées :</b> nom, prénoms, sexe, date de naissance, numéro de téléphone principal, adresse email, adresse physique (quartier et ville) et, si vous le souhaitez, un autre numéro.</p>
 <p><b>Photo d’identité :</b> une photo de votre visage, recadrée en format portrait et jointe à votre dossier.</p>
-<p><b>Situation familiale (candidates uniquement) :</b> indication d’avoir ou non un enfant (réponse facultative), utilisée uniquement pour <mark class="todo">[finalité à préciser]</mark>.</p>
+<p><b>Situation familiale (candidates uniquement) :</b> indication d’avoir ou non un enfant (réponse facultative), utilisée uniquement pour produire des statistiques anonymes sur les candidatures et, le cas échéant, pour mieux organiser la formation et l’accompagnement des participantes. Elle n’influence pas l’examen de votre candidature.</p>
 <p><b>Projet :</b> formation choisie, deuxième choix, niveau d’études, expérience, motivation, visionnage de la vidéo de présentation.</p>
 <p><b>Personne à contacter :</b> nom et numéro de téléphone d’un proche.</p>
 <p>Le serveur enregistre aussi la date et l’heure de réception de votre dossier. Aucune adresse IP n’est conservée avec votre dossier.</p>
@@ -652,6 +652,15 @@ function closeLegal(){
  if(!$("#md"))document.body.style.overflow="";
  setInert();restore(S.lgOpener);
 }
+
+/* historique : le bouton Retour du navigateur ou du téléphone ramène à l’écran précédent */
+try{history.replaceState({s:"welcome",t:S.tab},"")}catch(e){}
+addEventListener("popstate",e=>{
+ const st=e.state;if(!st||!st.s)return;
+ if($("#lg"))closeLegal();
+ if(S.modal)closeModal();
+ stopP();S.screen=st.s;if(st.t)S.tab=st.t;render();window.scrollTo(0,0);
+});
 
 render();
 </script>
